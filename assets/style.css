@@ -1574,7 +1574,7 @@ tfoot td {
    flat above it and scrolls sideways instead. */
 @media (max-width: 760px) {
   .day-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
   .day-side {
