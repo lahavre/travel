@@ -7,9 +7,9 @@ Static travel-itinerary site, published via GitHub Pages from `main`
 ## Ground rules
 
 - **Trips never go in the repository.** The repo and the site's code are public; the
-  trips are not. `trips/<slug>/` is git-ignored and stays on the owner's computer, and
+  trips are not. They live beside this folder in `../Trips/<trip>/Website data/`, and
   the live copy is in Firestore (`tripData/<slug>`), readable only by people ticked
-  against that trip. Never commit a trip, `trips.json`, a traveller's name, or trip
+  against that trip. Never commit a trip, a traveller's name, or trip
   details in a doc, comment or commit message.
 - **One set of pages serves every trip.** `trip/<page>.html?trip=<slug>` is a stub that
   calls `Trip.page("<section>")`; link between pages with `go("day.html?day=2")`, which
@@ -76,7 +76,7 @@ Static travel-itinerary site, published via GitHub Pages from `main`
   so it stays "—".
 - **Weather comes from a verified coordinate or not at all.** `tools/fetch_weather.py`
   fills the forecast from Open-Meteo (free, no key, so the numbers are baked into
-  `data.json` and the site stays static). Only add a place to its `PLACES` table (`trips/weather_places.py`, private) once
+  `data.json` and the site stays static). Only add a place to its `PLACES` table (`../Trips/weather_places.py`, private) once
   the geocoder's answer has been checked against the region it should be in — an
   onsen or a summit often resolves to a same-named town elsewhere, or a valley
   hundreds of metres below, and a few hundred metres of altitude is a few degrees.
@@ -129,7 +129,7 @@ are the actual steps rather than a guess:
 
 1. **Research and propose the day-by-day in chat first, and get sign-off.** Nothing goes
    into the repo before that.
-2. `cp -r trips/_template trips/YYYY-MM-destination` for a worked `data.json` with every
+2. Copy `trips/_template/data.json` to `../Trips/<trip>/Website data/`: it has every
    section filled in as an example.
 3. In the new `data.json`: **delete every `_`-prefixed key** (they are inline notes on
    the schema, not data), set `slug`/`title`/`destination`/`emoji`/`startDate`/`endDate`,
@@ -137,11 +137,10 @@ are the actual steps rather than a guess:
    `transport`, `activities` and `todo` all carry made-up entries with their own dates,
    which do *not* follow `startDate`. Leaving one behind puts "Museum of Modern Art" on a
    real trip.
-4. For the local preview's landing page, add an entry to `trips.json` (git-ignored) —
-   `slug`, `title`, `destination`, `emoji`, `startDate`, `endDate`. The live site takes
-   these from the uploaded trip itself.
+4. Nothing to register: `serve.py` and the live site both take the title and dates from
+   the trip itself.
 5. `python serve.py` and load all nine pages before saying it works: on localhost they
-   read the draft in `trips/` without a sign-in. Then the **owner** signs in on the live
+   read the drafts in `../Trips/` without a sign-in. Then the **owner** signs in on the live
    landing page and uploads `data.json` under "Upload a trip". Repeat after each change.
 6. **Grant the other travellers access to the new slug**, on the root `index.html` admin
    panel (owner only). `canAccessTrip()` short-circuits for the owner, so on a new trip
@@ -182,11 +181,11 @@ anything without its own `match`, deliberately.
   Trips go live by uploading them on the landing page, with no push.
 - **Nine pages per trip**: Overview, Days, Weather, Budget, Accommodation, Transport,
   Activities, To-do, References.
-- Each trip's own planning notes are in `trips/<slug>/NOTES.md`, on the owner's computer
+- Each trip's own planning notes are in `../Trips/<trip>/Website data/NOTES.md`, on the owner's computer
   only. Read them before touching that trip.
 - The owner's oldest trip is the reference trip and the **design fixture**: it
   deliberately holds off-trip records to exercise the renderers. Not a bug to fix.
-- `trips/_template/` is the starting point, deliberately absent from `trips.json`.
+- `trips/_template/` is the starting point.
 - The design is a **first draft** — formatting is expected to keep changing.
 
 Do not delete the root `.nojekyll`. Without it Pages runs Jekyll, which drops every

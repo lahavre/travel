@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fill a trip's day-by-day weather from Open-Meteo.
 
-    python tools/fetch_weather.py trips/2026-03-somewhere/data.json
+    python tools/fetch_weather.py "../Trips/<trip>/Website data/data.json"
 
 Open-Meteo needs no key, so the numbers are written into data.json and the site
 stays static. A trip still ahead gets the forecast; one already past gets the
@@ -28,15 +28,15 @@ import urllib.request
 ARCHIVE = "https://archive-api.open-meteo.com/v1/archive"
 FORECAST = "https://api.open-meteo.com/v1/forecast"
 
-# The places and their forecast links are in trips/weather_places.py, because the list
+# The places and their forecast links are in ../Trips/weather_places.py, because the list
 # says where the trips go and this file is public. It defines:
 #   PLACES = {"name in data.json": (latitude, longitude, "what the geocoder called it")}
 #   TENKI = {"name in data.json": "https://tenki.jp/… prefecture forecast page"}
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "trips"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Trips"))
 try:
     from weather_places import PLACES, TENKI
 except ImportError:
-    sys.exit("trips/weather_places.py is missing. It lives only on the owner's computer.")
+    sys.exit("Trips/weather_places.py is missing. It lives only on the owner's computer.")
 
 # WMO weather codes, in the wording a traveller would use.
 CONDITIONS = {
@@ -248,5 +248,5 @@ def main(path, timezone="Asia/Tokyo"):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("Say which trip: python tools/fetch_weather.py trips/<slug>/data.json")
+        sys.exit("Say which trip: python tools/fetch_weather.py \"../Trips/<trip>/Website data/data.json\"")
     main(sys.argv[1])

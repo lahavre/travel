@@ -22,9 +22,9 @@ trip/                 The nine pages, shared by every trip: trip/<page>.html?tri
   references.html     Websites for the places on the plan, grouped by place
 trips/_template/      Example data.json to start a new trip from
 
-Not in the repository (git-ignored, on the owner's computer only):
-trips/<slug>/         data.json, the draft of one trip, and its planning notes
-trips.json            Trip list for the local preview's landing page
+Outside the repository, beside this folder on the owner's computer:
+../Trips/<trip>/Website data/    data.json, the draft of one trip, and its NOTES.md
+../Trips/weather_places.py       Coordinates for tools/fetch_weather.py
 ```
 
 Trip slugs are `YYYY-MM-destination`, so folders sort chronologically.
@@ -37,11 +37,12 @@ the old spreadsheet formulas did.
 
 ## Adding or changing a trip
 
-1. Copy `trips/_template/` to `trips/<slug>/` — slug is `YYYY-MM-destination`.
+1. Copy `trips/_template/data.json` into `../Trips/<trip>/Website data/` and set its
+   `slug`, which is `YYYY-MM-destination`.
 2. Fill in `data.json` and delete the `_`-prefixed helper keys (they are inline notes,
    ignored by the site).
 3. Preview with `python serve.py`. On localhost the pages read the draft directly, with no
-   sign-in; add the trip to `trips.json` to see it on the landing page.
+   sign-in, and the landing page lists every trip it finds in `../Trips/`.
 4. On the live landing page, signed in as the owner, choose `data.json` under **Upload a
    trip**. It is live at once, with no push. Uploading again replaces it, and keeps what
    was typed on the site. **Download the live copy** gives the file back.
@@ -661,7 +662,7 @@ Dates render day-first (`13 Oct 2023`) on every device — the locale is pinned 
   from Open-Meteo,
   which needs no key. It picks the forecast API for a trip still ahead and the
   archive for one already past, from the trip's own dates. Coordinates live in a
-  `PLACES` table in `trips/weather_places.py` (private), taken from Open-Meteo's geocoder and checked against
+  `PLACES` table in `../Trips/weather_places.py` (private), taken from Open-Meteo's geocoder and checked against
   the region each place belongs to. **Add a place only once its coordinates are
   verified**: an onsen or a summit often geocodes to a same-named town elsewhere, or
   to a valley hundreds of metres below, and weather from the wrong altitude is worse

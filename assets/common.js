@@ -423,7 +423,7 @@ const TravelSite = (() => {
   // page needs, so listing trips doesn't download every one of them.
   const CARD_FIELDS = ["slug", "title", "destination", "emoji", "startDate", "endDate"];
 
-  // Previewing on this computer reads the files in trips/ directly, so a draft can
+  // Previewing on this computer reads the private trips through serve.py, so a draft can
   // be checked before it is uploaded. Those files are not in the repository, so
   // the published site has nothing to read this way.
   const IS_LOCAL = ["localhost", "127.0.0.1"].includes(window.location.hostname);
