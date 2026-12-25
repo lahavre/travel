@@ -1,8 +1,8 @@
 rules_version = '2';
 
 // Security rules for everything in the travel planner — the trips themselves, the
-// to-do list, the notes on stays, flights and days, the car's running costs and
-// the cost splits.
+// to-do list, the notes on stays, flights and days, the car's running costs, the
+// cost splits and the expenses.
 // Enforced on Google's servers, so they hold even though the site's code and its
 // Firebase config are public.
 //
@@ -89,6 +89,10 @@ service cloud.firestore {
     // data.json — only what differs from the file, so a booking confirmation
     // transcribed into it later still shows through on everything else.
     match /recordEdits/{slug}    { allow read, write: if canAccessTrip(slug); }
+
+    // What was actually spent, one document per expense, so two people adding one at
+    // the same moment can't overwrite each other.
+    match /expenses/{slug}/items/{item} { allow read, write: if canAccessTrip(slug); }
 
     // The activity trail. Append-only on purpose: an entry may be created by
     // anyone who can change the trip, and then by nobody altered or removed —

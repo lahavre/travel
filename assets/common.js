@@ -333,6 +333,36 @@ const TravelSite = (() => {
     await f.mod.setDoc(f.mod.doc(f.db, path), data);
   }
 
+  async function deleteDocument(path) {
+    const f = await getFirestore();
+    if (!f) throw new Error("Firestore not available");
+    await f.mod.deleteDoc(f.mod.doc(f.db, path));
+  }
+  /**
+   * Every document in a collection, live, each with its `id`. `pending` marks one this
+   * device has written and the server hasn't confirmed, as happens with no signal.
+   */
+  function watchCollection(path, onData, onError) {
+    let unsub = null;
+    let cancelled = false;
+    getFirestore()
+      .then((f) => {
+        if (!f || cancelled) return;
+        unsub = f.mod.onSnapshot(
+          f.mod.collection(f.db, path),
+          { includeMetadataChanges: true },
+          (snap) =>
+            onData(snap.docs.map((d) => ({ ...d.data(), id: d.id, pending: d.metadata.hasPendingWrites }))),
+          (err) => onError && onError(err)
+        );
+      })
+      .catch((e) => onError && onError(e));
+    return () => {
+      cancelled = true;
+      if (unsub) unsub();
+    };
+  }
+
   // ---- Activity trail -------------------------------------------------------
   // Append-only: entries are created and never changed, which is what makes the
   // trail worth having — including against whoever made the change. That is
@@ -602,7 +632,9 @@ const TravelSite = (() => {
     onAuthChange,
     currentUser,
     watchDoc,
+    watchCollection,
     writeDoc,
+    deleteDocument,
     uploadFile,
     listFiles,
     deleteFile,

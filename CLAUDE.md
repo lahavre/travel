@@ -87,6 +87,10 @@ Static travel-itinerary site, published via GitHub Pages from `main`
   always last year: a trip over a year out has no last year either, so the lookup steps
   back until the range is past. That rule is duplicated in `fetch_weather.py` and
   `trip.js` and the two must agree, or Refresh contradicts the baked figures.
+- **Expense balances are derived, never stored.** The sums live in `assets/settle.js`, in
+  whole cents; run `node tools/test_settle.js` after touching it. The expenses page
+  redraws its form apart from its lists, so a change arriving from another phone never
+  wipes what is being typed. Keep it that way.
 - **Every section is optional.** Missing or empty sections must render a placeholder,
   never throw. Test a sparse trip after touching a renderer.
 - **Keep credentials out of `data.json` even though it is private.** Everyone given the
@@ -139,7 +143,7 @@ are the actual steps rather than a guess:
    real trip.
 4. Nothing to register: `serve.py` and the live site both take the title and dates from
    the trip itself.
-5. `python serve.py` and load all nine pages before saying it works: on localhost they
+5. `python serve.py` and load all ten pages before saying it works: on localhost they
    read the drafts in `../Trips/` without a sign-in. Then the **owner** signs in on the live
    landing page and uploads `data.json` under "Upload a trip". Repeat after each change.
 6. **Grant the other travellers access to the new slug**, on the root `index.html` admin
@@ -179,8 +183,8 @@ anything without its own `match`, deliberately.
 
 - Live at <https://lahavre.github.io/travel/>; pushing to `main` redeploys the **code**.
   Trips go live by uploading them on the landing page, with no push.
-- **Nine pages per trip**: Overview, Days, Weather, Budget, Accommodation, Transport,
-  Activities, To-do, References.
+- **Ten pages per trip**: Overview, Days, Weather, Budget, Expenses, Accommodation,
+  Transport, Activities, To-do, References.
 - Each trip's own planning notes are in `../Trips/<trip>/Website data/NOTES.md`, on the owner's computer
   only. Read them before touching that trip.
 - The owner's oldest trip is the reference trip and the **design fixture**: it

@@ -30,6 +30,7 @@ const Trip = (() => {
     { key: "day", label: "Days", href: "day.html?day=1" },
     { key: "weather", label: "Weather", href: "weather.html" },
     { key: "budget", label: "Budget", href: "budget.html" },
+    { key: "expenses", label: "Expenses", href: "expenses.html" },
     { key: "accommodation", label: "Accommodation", href: "accommodation.html" },
     { key: "transport", label: "Transport", href: "transport.html" },
     { key: "activities", label: "Activities", href: "activities.html" },
@@ -42,6 +43,7 @@ const Trip = (() => {
     day: "Day-by-day",
     weather: "Weather",
     budget: "Budget",
+    expenses: "Expenses",
     accommodation: "Accommodation",
     transport: "Transport",
     activities: "Activities",
@@ -1872,6 +1874,677 @@ const Trip = (() => {
       }
     }, 0);
     return budgetHtml(trip);
+  }
+
+  // --------------------------------------------------------------- expenses
+  // What was actually spent, entered on a phone as it happens. Each expense is its own
+  // Firestore document, expenses/<slug>/items/<id>, unlike the one-document lists
+  // elsewhere: two people adding one at the same moment must never overwrite each other.
+  //   { kind: "expense" | "payment", what, category, date, amount, currency,
+  //     homeAmount, homeEstimated, paidBy, shares: [{ name, amount }], by, at }
+  // A share's amount is null for an equal split. A payment is one traveller paying
+  // another back. Balances are never stored; settle.js works them out on every draw.
+  const expState = {
+    trip: null,
+    items: null, // null until the first answer arrives
+    signedIn: false,
+    error: null, // "permission-denied" | "other"
+    draft: null, // the open form, as typed
+    message: "",
+    unsub: null,
+  };
+
+  function expensePath(trip) {
+    return `expenses/${trip.slug || trip.title || "trip"}/items`;
+  }
+  function homeCurrencyOf(trip) {
+    return trip.homeCurrency || "MYR";
+  }
+  /** Whether the trip itself knows how to turn this currency into home currency. */
+  function hasTripRate(currency, trip) {
+    return convertToHome(1, currency, trip) != null;
+  }
+  /** What an expense comes to in home currency; what was really charged comes first. */
+  function expenseHome(e, trip) {
+    return e.homeAmount != null ? e.homeAmount : convertToHome(e.amount, e.currency, trip);
+  }
+  function expenseCents(e, trip) {
+    const v = Number(expenseHome(e, trip));
+    return expenseHome(e, trip) != null && isFinite(v) ? Math.round(v * 100) : null;
+  }
+  function fromCents(cents, trip) {
+    return home(cents / 100, trip);
+  }
+
+  /** Today where the phone is. toISOString() would still say yesterday on a morning in Japan. */
+  function todayIso() {
+    const d = new Date();
+    const two = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+  }
+
+  /**
+   * A typed amount: "6400", "6,400" or "12.50". null for an empty box and NaN for
+   * anything else, "12,50" included, because guessing there could be out a hundredfold.
+   */
+  function parseAmount(text) {
+    const t = String(text == null ? "" : text).trim();
+    if (!t) return null;
+    if (!/^(\d+|\d{1,3}(,\d{3})+)?(\.\d{1,2})?$/.test(t)) return NaN;
+    return Number(t.replace(/,/g, ""));
+  }
+
+  function expenseCategories(trip) {
+    const names = ((trip.budget && trip.budget.categories) || []).map((c) => c.category).filter(Boolean);
+    const list = names.length ? names : ["Food", "Transport", "Accommodation", "Sightseeing"];
+    if (!list.some((n) => /shop|souvenir/i.test(n))) list.push("Shopping");
+    if (!list.some((n) => /misc|other/i.test(n))) list.push("Other");
+    return list;
+  }
+
+  // Whoever paid last on this phone is probably whoever is holding it.
+  function lastPayer(trip) {
+    try {
+      const name = window.localStorage.getItem("expensePayer:" + trip.slug);
+      return peopleFor(trip).includes(name) ? name : "";
+    } catch (e) {
+      return "";
+    }
+  }
+  function rememberPayer(trip, name) {
+    try {
+      window.localStorage.setItem("expensePayer:" + trip.slug, name);
+    } catch (e) {
+      /* only a convenience */
+    }
+  }
+
+  function blankExpense(trip) {
+    const today = todayIso();
+    const away = today >= trip.startDate && today <= trip.endDate;
+    const categories = expenseCategories(trip);
+    return {
+      id: null,
+      kind: "expense",
+      what: "",
+      category: categories.find((c) => /food/i.test(c)) || categories[0],
+      date: today,
+      amount: "",
+      // Before leaving, bookings are mostly paid from home; once there, they aren't.
+      currency: (away && trip.tripCurrency) || homeCurrencyOf(trip),
+      homeAmount: "",
+      rate: null, // looked up, for a currency the trip has no rate for
+      paidBy: lastPayer(trip),
+      among: null, // null: everyone, however many that turns out to be
+      byAmount: false,
+      amounts: {},
+      to: "",
+    };
+  }
+  function blankPayment(trip, from, to, cents) {
+    return {
+      ...blankExpense(trip),
+      kind: "payment",
+      currency: homeCurrencyOf(trip),
+      paidBy: from || "",
+      to: to || "",
+      amount: cents ? (cents / 100).toFixed(2) : "",
+    };
+  }
+  /** A saved expense, put back into the shape of the form. */
+  function draftFrom(e) {
+    const shares = e.shares || [];
+    const estimated = e.homeEstimated && e.homeAmount != null;
+    return {
+      id: e.id,
+      kind: e.kind || "expense",
+      what: e.what || "",
+      category: e.category || "",
+      date: e.date || "",
+      amount: String(e.amount),
+      currency: e.currency,
+      homeAmount: e.homeAmount != null && !estimated ? String(e.homeAmount) : "",
+      rate: estimated ? { currency: e.currency, value: e.homeAmount / e.amount } : null,
+      paidBy: e.paidBy || "",
+      among: shares.map((s) => s.name),
+      byAmount: shares.some((s) => s.amount != null),
+      amounts: Object.fromEntries(shares.filter((s) => s.amount != null).map((s) => [s.name, String(s.amount)])),
+      to: (shares[0] && shares[0].name) || "",
+    };
+  }
+
+  /** The names a form offers: the traveller list, and anyone this expense already names. */
+  function draftPeople(d, trip) {
+    return [...new Set([...peopleFor(trip), d.paidBy, d.kind === "payment" ? d.to : "", ...(d.among || [])])].filter(
+      Boolean
+    );
+  }
+  function draftSharing(d, trip) {
+    return d.among || peopleFor(trip);
+  }
+
+  /** The form's contents as a document to save, or { problem } saying what is missing. */
+  function expenseFromDraft(d, trip) {
+    const homeCur = homeCurrencyOf(trip);
+    const amount = parseAmount(d.amount);
+    if (amount === null) return { problem: "Enter the amount." };
+    if (!(amount > 0)) return { problem: "That amount can't be read. Type it like 6400 or 12.50." };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) return { problem: "Choose the date." };
+    if (!d.paidBy) return { problem: "Choose who paid." };
+
+    let homeAmount = null;
+    let homeEstimated = false;
+    if (d.currency !== homeCur) {
+      homeAmount = parseAmount(d.homeAmount);
+      if (homeAmount !== null && !(homeAmount > 0)) {
+        return { problem: `The amount charged in ${homeCur} can't be read. Type it like 211.50.` };
+      }
+      if (homeAmount === null && !hasTripRate(d.currency, trip)) {
+        if (!d.rate || d.rate.currency !== d.currency || !d.rate.value) {
+          return { problem: `There's no rate for ${d.currency}. Type what it came to in ${homeCur}.` };
+        }
+        homeAmount = Math.round(amount * d.rate.value * 100) / 100;
+        homeEstimated = true;
+      }
+    }
+
+    let shares;
+    if (d.kind === "payment") {
+      if (!d.to) return { problem: "Choose who was paid back." };
+      if (d.to === d.paidBy) return { problem: "Choose two different people." };
+      shares = [{ name: d.to, amount: null }];
+    } else {
+      if (d.byAmount) {
+        const typed = draftPeople(d, trip).map((name) => ({ name, amount: parseAmount(d.amounts[name]) }));
+        const bad = typed.find((s) => Number.isNaN(s.amount));
+        if (bad) return { problem: `${bad.name}'s amount can't be read.` };
+        shares = typed.filter((s) => s.amount > 0);
+        const left = Math.round((amount - shares.reduce((sum, s) => sum + s.amount, 0)) * 100) / 100;
+        if (left) {
+          return {
+            problem: `The shares are ${TravelSite.formatMoney(Math.abs(left), d.currency)} ${
+              left > 0 ? "short of" : "over"
+            } the total.`,
+          };
+        }
+      } else {
+        shares = draftSharing(d, trip).map((name) => ({ name, amount: null }));
+        if (!shares.length) return { problem: "Choose who shares it." };
+      }
+    }
+
+    return {
+      expense: {
+        kind: d.kind,
+        what: d.kind === "payment" ? "" : d.what.trim() || d.category,
+        category: d.kind === "payment" ? "" : d.category,
+        date: d.date,
+        amount,
+        currency: d.currency,
+        homeAmount,
+        homeEstimated,
+        paidBy: d.paidBy,
+        shares,
+        by: (TravelSite.currentUser() && TravelSite.currentUser().email) || "",
+        at: new Date().toISOString(),
+      },
+    };
+  }
+
+  /** The two lines that follow the typing: what it converts to, and how it divides. */
+  function draftHomeHint(d, trip) {
+    const homeCur = homeCurrencyOf(trip);
+    const amount = parseAmount(d.amount);
+    if (hasTripRate(d.currency, trip)) {
+      return amount > 0
+        ? `Leave empty to use the trip's rate: ${home(convertToHome(amount, d.currency, trip), trip)}.`
+        : "Leave empty to use the trip's rate.";
+    }
+    if (!d.rate || d.rate.currency !== d.currency) return `Looking up a rate for ${d.currency}…`;
+    if (!d.rate.value) return `No rate found for ${d.currency}. Type what it came to in ${homeCur}.`;
+    return amount > 0
+      ? `Leave empty to use an estimated rate: ${home(amount * d.rate.value, trip)}.`
+      : "Leave empty to use an estimated rate.";
+  }
+  function draftShareHint(d, trip) {
+    const amount = parseAmount(d.amount);
+    if (d.byAmount) {
+      if (!(amount > 0)) return "Enter the total above first.";
+      const typed = draftPeople(d, trip).reduce((sum, n) => sum + (parseAmount(d.amounts[n]) || 0), 0);
+      const left = Math.round((amount - typed) * 100) / 100;
+      if (!left) return "The shares add up to the total.";
+      return `${TravelSite.formatMoney(Math.abs(left), d.currency)} ${left > 0 ? "still to share out" : "too much"}.`;
+    }
+    const n = draftSharing(d, trip).length;
+    if (!n) return "Choose who shares it.";
+    if (n === 1) return `All of it is ${draftSharing(d, trip)[0]}'s.`;
+    return amount > 0 ? `${TravelSite.formatMoney(amount / n, d.currency)} each, between ${n}.` : `Shared between ${n}.`;
+  }
+
+  function expenseFormHtml(trip) {
+    const d = expState.draft;
+    if (!d) return "";
+    const homeCur = homeCurrencyOf(trip);
+    const people = draftPeople(d, trip);
+    const isPayment = d.kind === "payment";
+    const currencies = [...new Set([trip.tripCurrency, homeCur, d.currency, ...FX_CURRENCIES].filter(Boolean))];
+    const categories = [...new Set([...expenseCategories(trip), d.category].filter(Boolean))];
+    const options = (list, chosen) =>
+      list
+        .map((v) => `<option value="${escapeHtml(v)}"${v === chosen ? " selected" : ""}>${escapeHtml(v)}</option>`)
+        .join("");
+    const picks = (type, field, chosen) =>
+      `<div class="exp-picks">${people
+        .map(
+          (n) => `<label class="exp-pick"><input type="${type}" name="exp-${field}" data-exp-${field}
+            value="${escapeHtml(n)}"${chosen.includes(n) ? " checked" : ""} /><span>${escapeHtml(n)}</span></label>`
+        )
+        .join("")}</div>`;
+
+    const shareBox = d.byAmount
+      ? `<div class="exp-amounts">${people
+          .map(
+            (n) => `<label><span>${escapeHtml(n)}</span>
+              <input type="text" inputmode="decimal" autocomplete="off" data-exp-share="${escapeHtml(n)}"
+                value="${escapeHtml(d.amounts[n] || "")}" placeholder="0" /></label>`
+          )
+          .join("")}</div>`
+      : picks("checkbox", "among", draftSharing(d, trip));
+
+    return `
+      <form class="exp-form" data-exp-form novalidate>
+        <h2>${d.id ? "Edit" : isPayment ? "Record a" : "Add an"} ${isPayment ? "payment" : "expense"}</h2>
+        <div class="exp-row">
+          <label class="exp-field exp-amount">Amount
+            <input type="text" inputmode="decimal" autocomplete="off" data-exp="amount"
+              value="${escapeHtml(d.amount)}" placeholder="0" /></label>
+          <label class="exp-field">Currency
+            <select data-exp="currency">${options(currencies, d.currency)}</select></label>
+        </div>
+        ${
+          d.currency !== homeCur
+            ? `<label class="exp-field">Charged in ${escapeHtml(homeCur)}, if you know it
+                 <input type="text" inputmode="decimal" autocomplete="off" data-exp="homeAmount"
+                   value="${escapeHtml(d.homeAmount)}" /></label>
+               <p class="exp-hint" data-exp-home-hint>${escapeHtml(draftHomeHint(d, trip))}</p>`
+            : ""
+        }
+        ${
+          isPayment
+            ? ""
+            : `<label class="exp-field">What for (optional)
+                 <input type="text" autocomplete="off" data-exp="what" value="${escapeHtml(d.what)}"
+                   placeholder="Dinner" /></label>`
+        }
+        <div class="exp-row">
+          ${
+            isPayment
+              ? ""
+              : `<label class="exp-field">Category
+                   <select data-exp="category">${options(categories, d.category)}</select></label>`
+          }
+          <label class="exp-field">Date
+            <input type="date" data-exp="date" value="${escapeHtml(d.date)}" /></label>
+        </div>
+        <fieldset><legend>${isPayment ? "Who paid" : "Paid by"}</legend>${picks("radio", "paid-by", [d.paidBy])}</fieldset>
+        ${
+          isPayment
+            ? `<fieldset><legend>Who received it</legend>${picks("radio", "to", [d.to])}</fieldset>`
+            : `<fieldset><legend>Shared by</legend>${shareBox}
+                 <p class="exp-hint" data-exp-share-hint>${escapeHtml(draftShareHint(d, trip))}</p>
+                 <label class="exp-switch"><input type="checkbox" data-exp-by-amount${
+                   d.byAmount ? " checked" : ""
+                 } /> Split by amount instead of equally</label></fieldset>`
+        }
+        <p class="exp-problem" role="alert" data-exp-problem></p>
+        <div class="exp-buttons">
+          <button type="submit" class="exp-main-btn">Save</button>
+          <button type="button" class="exp-btn" data-exp-cancel>Cancel</button>
+          ${d.id ? `<button type="button" class="exp-btn exp-remove" data-exp-remove>Remove</button>` : ""}
+        </div>
+      </form>`;
+  }
+
+  function expenseItemHtml(e, trip) {
+    const shares = e.shares || [];
+    const isPayment = e.kind === "payment";
+    const everyone = peopleFor(trip);
+    const names = shares.map((s) => s.name);
+    const all = everyone.length > 1 && names.length === everyone.length && everyone.every((n) => names.includes(n));
+    const who = isPayment
+      ? "Payment"
+      : `${e.category || "Other"} · ${e.paidBy} paid · ${
+          all ? "shared by everyone" : names.length === 1 ? `for ${names[0]}` : `shared by ${names.join(", ")}`
+        }${shares.some((s) => s.amount != null) ? ", by amount" : ""}`;
+    const homeCur = homeCurrencyOf(trip);
+    const cents = expenseCents(e, trip);
+    return `<li class="exp-item">
+      <div class="exp-item-main">
+        <strong>${escapeHtml(isPayment ? `${e.paidBy} paid ${names[0] || "—"}` : e.what || "—")}</strong>
+        <span class="exp-dim">${escapeHtml(who)}</span>
+        ${e.pending ? `<span class="exp-pending">Not saved online yet</span>` : ""}
+      </div>
+      <div class="exp-item-money">
+        <strong>${escapeHtml(TravelSite.formatMoney(e.amount, e.currency))}</strong>
+        ${
+          e.currency === homeCur
+            ? ""
+            : `<span class="exp-dim">${
+                cents == null ? "no rate" : `${fromCents(cents, trip)}${e.homeEstimated ? " est." : ""}`
+              }</span>`
+        }
+      </div>
+      <button type="button" class="exp-btn" data-exp-edit="${escapeHtml(e.id)}"
+        aria-label="Edit ${escapeHtml(e.what || "payment")}">Edit</button>
+    </li>`;
+  }
+
+  /** Everything below the form. Redrawn on each change without touching what is being typed. */
+  function expenseBodyHtml(trip) {
+    if (!expState.signedIn) return `<div class="empty-state">Sign in to see and add expenses.</div>`;
+    if (expState.error === "permission-denied") {
+      return `<div class="empty-state">${
+        TravelSite.isOwner()
+          ? "Expenses aren't switched on yet. Publish the latest firestore.rules in the Firebase console, then refresh."
+          : "Expenses aren't switched on for this trip yet. Ask the trip's owner."
+      }</div>`;
+    }
+    if (expState.error) {
+      return `<div class="empty-state">Couldn't load the expenses. Check your connection and refresh.</div>`;
+    }
+    if (!expState.items) return `<div class="empty-state">Loading…</div>`;
+
+    const people = peopleFor(trip);
+    const alone = people.length < 2;
+    const sum = Settle.ledger(expState.items, people, (e) => expenseCents(e, trip));
+    let out = alone
+      ? `<p class="section-note">Costs are split between the people on the trip. Add them on the
+           <a href="${go("index.html")}">Overview</a> page, under Travelling.</p>`
+      : "";
+    if (!expState.items.length) return out + `<div class="empty-state">No expenses yet.</div>`;
+
+    if (sum.skipped.length) {
+      out += `<p class="exp-problem">Not counted below, because the amount can't be converted or nobody is
+        named: ${sum.skipped.map((e) => escapeHtml(e.what || "a payment")).join(", ")}. Edit to fix.</p>`;
+    }
+
+    if (sum.rows.length > 1) {
+      const pays = Settle.payments(sum.rows);
+      out += `<h2>Settle up</h2>`;
+      out += pays.length
+        ? `<ul class="exp-list">${pays
+            .map(
+              (p) => `<li class="exp-item">
+                <div class="exp-item-main"><span><strong>${escapeHtml(p.from)}</strong> pays
+                  <strong>${escapeHtml(p.to)}</strong></span></div>
+                <div class="exp-item-money"><strong>${fromCents(p.cents, trip)}</strong></div>
+                <button type="button" class="exp-btn" data-exp-settle data-from="${escapeHtml(p.from)}"
+                  data-to="${escapeHtml(p.to)}" data-cents="${p.cents}">Mark paid</button>
+              </li>`
+            )
+            .join("")}</ul>`
+        : `<p class="section-note">Nobody owes anything.</p>`;
+
+      out += `<h2>Balances</h2><ul class="exp-list">${sum.rows
+        .map((r) => {
+          const parts = [`paid ${fromCents(r.paid, trip)}`, `share ${fromCents(r.share, trip)}`];
+          if (r.sent) parts.push(`paid back ${fromCents(r.sent, trip)}`);
+          if (r.received) parts.push(`received ${fromCents(r.received, trip)}`);
+          return `<li class="exp-item">
+            <div class="exp-item-main"><strong>${escapeHtml(r.name)}</strong>
+              <span class="exp-dim">${parts.join(" · ")}</span></div>
+            <div class="exp-item-money">${
+              r.balance
+                ? `<strong>${fromCents(Math.abs(r.balance), trip)}</strong>
+                   <span class="exp-dim">${r.balance > 0 ? "to get back" : "to pay"}</span>`
+                : `<span class="exp-dim">settled</span>`
+            }</div></li>`;
+        })
+        .join("")}</ul>`;
+    }
+
+    out += `<h2>Spent so far</h2>
+      <div class="table-wrap"><table class="exp-cats">
+        <tbody>${[...sum.byCategory]
+          .sort((a, b) => b[1] - a[1])
+          .map(([c, v]) => `<tr><td>${escapeHtml(c)}</td><td class="num">${fromCents(v, trip)}</td></tr>`)
+          .join("")}</tbody>
+        <tfoot><tr><td>Total, whole group</td><td class="num">${fromCents(sum.spent, trip)}</td></tr></tfoot>
+      </table></div>`;
+
+    // Newest day first, and within a day the last one entered first.
+    const byDay = new Map();
+    [...expState.items]
+      .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.at || "").localeCompare(a.at || ""))
+      .forEach((e) => byDay.set(e.date, [...(byDay.get(e.date) || []), e]));
+    out += `<h2>All expenses</h2>`;
+    byDay.forEach((list, date) => {
+      out += `<h3 class="exp-day">${escapeHtml(date ? longDate(date) : "No date")}</h3>
+        <ul class="exp-list">${list.map((e) => expenseItemHtml(e, trip)).join("")}</ul>`;
+    });
+
+    const fx = trip.exchangeRate;
+    if (fx && fx.rate && trip.tripCurrency && trip.tripCurrency !== homeCurrencyOf(trip)) {
+      out += `<p class="section-note">${escapeHtml(trip.tripCurrency)} is converted at the trip's rate,
+        ${escapeHtml(homeCurrencyOf(trip))} ${fx.rate} per ${fx.per || 1} ${escapeHtml(trip.tripCurrency)}, except
+        where the amount charged was typed in. If the trip's rate changes, so do these figures.</p>`;
+    }
+    return out;
+  }
+
+  function drawExpenseForm() {
+    const host = document.getElementById("exp-form");
+    if (!host) return;
+    host.innerHTML = expenseFormHtml(expState.trip);
+    drawExpenseActions();
+  }
+  function drawExpenseActions() {
+    const host = document.getElementById("exp-actions");
+    if (!host) return;
+    const ready = expState.signedIn && !expState.error && expState.items && !expState.draft;
+    host.innerHTML = ready
+      ? `<button type="button" class="exp-main-btn" data-exp-add>+ Add expense</button>${
+          peopleFor(expState.trip).length > 1
+            ? `<button type="button" class="exp-btn" data-exp-pay>Record a payment</button>`
+            : ""
+        }`
+      : "";
+  }
+  function drawExpenseBody() {
+    const body = document.getElementById("exp-body");
+    if (body) body.innerHTML = expenseBodyHtml(expState.trip);
+    const note = document.getElementById("exp-message");
+    if (note) note.textContent = expState.message;
+    drawExpenseActions();
+  }
+
+  function openExpenseForm(draft) {
+    expState.draft = draft;
+    expState.message = "";
+    drawExpenseForm();
+    drawExpenseBody();
+    lookUpDraftRate();
+    const form = document.querySelector("[data-exp-form]");
+    form.scrollIntoView({ block: "start" });
+    if (!draft.amount) form.querySelector('[data-exp="amount"]').focus({ preventScroll: true });
+  }
+  function closeExpenseForm() {
+    expState.draft = null;
+    drawExpenseForm();
+  }
+
+  /** A currency the trip has no rate for needs one looked up before it can be split. */
+  async function lookUpDraftRate() {
+    const d = expState.draft;
+    const trip = expState.trip;
+    const currency = d.currency;
+    if (hasTripRate(currency, trip) || (d.rate && d.rate.currency === currency && d.rate.value)) return;
+    d.rate = null;
+    let value = null;
+    try {
+      value = (await fetchFxRate(currency, homeCurrencyOf(trip))).rate;
+    } catch (e) {
+      /* the form says no rate was found and asks for the amount instead */
+    }
+    if (d.currency !== currency) return; // changed again while waiting
+    d.rate = { currency, value };
+    updateDraftHints();
+  }
+  function updateDraftHints() {
+    const d = expState.draft;
+    if (!d) return;
+    const homeHint = document.querySelector("[data-exp-home-hint]");
+    const shareHint = document.querySelector("[data-exp-share-hint]");
+    if (homeHint) homeHint.textContent = draftHomeHint(d, expState.trip);
+    if (shareHint) shareHint.textContent = draftShareHint(d, expState.trip);
+  }
+
+  function saveExpense() {
+    const { trip, draft } = expState;
+    const { problem, expense } = expenseFromDraft(draft, trip);
+    if (problem) {
+      document.querySelector("[data-exp-problem]").textContent = problem;
+      return;
+    }
+    const isPayment = expense.kind === "payment";
+    const label =
+      (isPayment ? `${expense.paidBy} to ${expense.shares[0].name}` : expense.what) +
+      ", " +
+      TravelSite.formatMoney(expense.amount, expense.currency);
+    const id = draft.id || newExtraId();
+    if (!isPayment) rememberPayer(trip, expense.paidBy);
+    // The list shows it at once, marked until the server has it. With no signal this
+    // promise simply waits, so nothing here may depend on it finishing.
+    TravelSite.writeDoc(`${expensePath(trip)}/${id}`, expense)
+      .then(() => logAction(trip, `${draft.id ? "edited" : "added"} ${expense.kind}`, label))
+      .catch((e) => {
+        console.warn("Couldn't save the expense:", e);
+        expState.message = `Couldn't save ${label}. Try again.`;
+        if (!expState.draft) {
+          expState.draft = draft; // give back what was typed
+          drawExpenseForm();
+        }
+        drawExpenseBody();
+      });
+    closeExpenseForm();
+  }
+
+  function removeExpense() {
+    const { trip, draft } = expState;
+    const label = draft.kind === "payment" ? `${draft.paidBy} to ${draft.to}` : draft.what || draft.category;
+    if (!window.confirm(`Remove ${label}?`)) return;
+    TravelSite.deleteDocument(`${expensePath(trip)}/${draft.id}`)
+      .then(() => logAction(trip, `removed ${draft.kind}`, `${label}, ${draft.currency} ${draft.amount}`))
+      .catch((e) => {
+        console.warn("Couldn't remove the expense:", e);
+        expState.message = `Couldn't remove ${label}. Try again.`;
+        drawExpenseBody();
+      });
+    closeExpenseForm();
+  }
+
+  function wireExpenses(main) {
+    main.addEventListener("click", (e) => {
+      const on = (sel) => e.target.closest(sel);
+      const trip = expState.trip;
+      if (on("[data-exp-add]")) return openExpenseForm(blankExpense(trip));
+      if (on("[data-exp-pay]")) return openExpenseForm(blankPayment(trip));
+      if (on("[data-exp-cancel]")) return closeExpenseForm();
+      if (on("[data-exp-remove]")) return removeExpense();
+      const settle = on("[data-exp-settle]");
+      const edit = on("[data-exp-edit]");
+      if (!settle && !edit) return;
+      if (expState.draft && !window.confirm("Discard what you're typing in the form?")) return;
+      if (settle) {
+        const { from, to, cents } = settle.dataset;
+        return openExpenseForm(blankPayment(trip, from, to, Number(cents)));
+      }
+      const item = (expState.items || []).find((x) => x.id === edit.dataset.expEdit);
+      if (item) openExpenseForm(draftFrom(item));
+    });
+
+    main.addEventListener("submit", (e) => {
+      if (!e.target.closest("[data-exp-form]")) return;
+      e.preventDefault();
+      saveExpense();
+    });
+
+    main.addEventListener("input", (e) => {
+      const d = expState.draft;
+      const el = e.target;
+      if (!d || !el.closest("[data-exp-form]")) return;
+      document.querySelector("[data-exp-problem]").textContent = "";
+      if (el.dataset.exp) {
+        d[el.dataset.exp] = el.value;
+        if (el.dataset.exp === "currency") {
+          d.homeAmount = ""; // it was the old currency's
+          drawExpenseForm();
+          lookUpDraftRate();
+        }
+      } else if (el.dataset.expShare !== undefined) {
+        d.amounts[el.dataset.expShare] = el.value;
+      } else if (el.dataset.expPaidBy !== undefined) {
+        d.paidBy = el.value;
+      } else if (el.dataset.expTo !== undefined) {
+        d.to = el.value;
+      } else if (el.dataset.expAmong !== undefined) {
+        d.among = [...main.querySelectorAll("[data-exp-among]:checked")].map((x) => x.value);
+      } else if (el.dataset.expByAmount !== undefined) {
+        d.byAmount = el.checked;
+        drawExpenseForm();
+      }
+      updateDraftHints();
+    });
+
+    // Closing the page is the one way to lose an expense entered with no signal.
+    window.addEventListener("beforeunload", (e) => {
+      if ((expState.items || []).some((x) => x.pending)) e.preventDefault();
+    });
+  }
+
+  function setupExpenses(trip) {
+    expState.trip = trip;
+    TravelSite.onAuthChange((user) => {
+      if (expState.unsub) expState.unsub();
+      Object.assign(expState, { signedIn: !!user, items: null, error: null, draft: null, message: "", unsub: null });
+      if (user) {
+        expState.unsub = TravelSite.watchCollection(
+          expensePath(trip),
+          (items) => {
+            expState.items = items;
+            expState.error = null;
+            drawExpenseBody();
+          },
+          (err) => {
+            expState.error = err.code === "permission-denied" ? err.code : "other";
+            drawExpenseBody();
+          }
+        );
+      }
+      drawExpenseForm();
+      drawExpenseBody();
+    });
+  }
+
+  function renderExpenses(trip) {
+    setupPeople(trip, () => {
+      drawExpenseForm();
+      drawExpenseBody();
+    });
+    setupExpenses(trip);
+    setTimeout(() => {
+      const main = document.getElementById("main");
+      if (main && !main.dataset.expensesWired) {
+        main.dataset.expensesWired = "1";
+        wireExpenses(main);
+      }
+      drawExpenseBody();
+    }, 0);
+    return `<h1>Expenses</h1>
+      <div class="exp-buttons" id="exp-actions"></div>
+      <p class="exp-problem" role="alert" id="exp-message"></p>
+      <div id="exp-form"></div>
+      <div id="exp-body"></div>`;
   }
 
   // ---------------------------------------------------------- editable records
@@ -5637,6 +6310,7 @@ const Trip = (() => {
     day: renderDay,
     weather: renderWeather,
     budget: renderBudget,
+    expenses: renderExpenses,
     accommodation: renderAccommodation,
     transport: renderTransport,
     activities: renderActivities,

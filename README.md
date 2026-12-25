@@ -9,12 +9,13 @@ index.html            Landing page — your trips newest-first, upload, who has 
 404.html              Sends old /trips/<slug>/ bookmarks to the new address
 serve.py              Local preview server (no-cache)
 assets/               Shared stylesheet + JS (site helpers, landing page, trip renderers)
-tools/                fetch_weather.py
-trip/                 The nine pages, shared by every trip: trip/<page>.html?trip=<slug>
+tools/                fetch_weather.py, test_settle.js
+trip/                 The ten pages, shared by every trip: trip/<page>.html?trip=<slug>
   index.html          Overview — the trip at a glance: flights, hotels, day by day
   day.html            One day (&day=N): plan, weather, costs — day list switches in place
   weather.html        Whole-trip weather — one row per place, local-forecast links
   budget.html         Budget vs actual, settle-up between travellers, exchange rates
+  expenses.html       What was actually spent, who paid, and who owes whom
   accommodation.html  Stays, nightly rates, per-person split
   transport.html      Flights, car rental, public transport, driving log
   activities.html     Tours and attractions, what each cost, per-person split
@@ -47,7 +48,7 @@ the old spreadsheet formulas did.
    trip**. It is live at once, with no push. Uploading again replaces it, and keeps what
    was typed on the site. **Download the live copy** gives the file back.
 5. Tick who may open it under **Who has access**. Anyone ticked can also edit its notes,
-   splits, to-dos and files; only the owner can replace the trip itself.
+   splits, expenses, to-dos and files; only the owner can replace the trip itself.
 
 ## data.json reference
 
@@ -602,6 +603,19 @@ editable data — the to-do list, and each stay's and flight's remark and attach
   list. **Removing a traveller re-splits** whatever they shared between whoever is left,
   so the columns always add up; their name stays in the document, so adding them back
   restores their shares exactly.
+- **Expenses.** Real spending, typed on a phone during the trip. Each one is its own
+  document, `expenses/<slug>/items/<id>` — `{ kind, what, category, date, amount,
+  currency, homeAmount, homeEstimated, paidBy, shares: [{name, amount}], by, at }` — so
+  two people adding at the same moment can't overwrite each other. A share's `amount` is
+  null for an equal split. `kind: "payment"` is one traveller paying another back: it
+  moves the balances and isn't spending. Balances, totals and the fewest payments that
+  settle up are worked out on every draw by `assets/settle.js`, never stored.
+  An amount counts at `homeAmount` when one was typed (what the card was charged), else
+  at the trip's `exchangeRate`. A third currency has no trip rate, so an estimate is
+  looked up once and kept in `homeAmount` with `homeEstimated` set. Someone taken off the
+  traveller list keeps their balance, because the money was still spent. The page does
+  not feed the budget page's Actual column, and bookings paid in advance count only if
+  they are entered as expenses.
 - **Edits and additions to stays, flights, hires and legs.** `recordEdits/<slug>` —
   `{ accommodation: {<key>: {field: value}}, flights: …, carRental: …,
   publicTransport: …, added: { accommodation: [{id, …}], flights: […], … } }`. The
@@ -667,6 +681,8 @@ Dates render day-first (`13 Oct 2023`) on every device — the locale is pinned 
   verified**: an onsen or a summit often geocodes to a same-named town elsewhere, or
   to a valley hundreds of metres below, and weather from the wrong altitude is worse
   than none. Anything left out keeps whatever the trip recorded.
+
+- `test_settle.js` — checks the expense sums: `node tools/test_settle.js`.
 
 ## Publishing
 

@@ -57,7 +57,7 @@ const AccessAdmin = (() => {
     host.innerHTML = `
       <h2>Who has access</h2>
       <p class="section-note">Anyone added here can sign in, open the trips you tick, and edit
-        their notes, splits, to-dos and files. Nobody else can see a trip.
+        their notes, splits, expenses, to-dos and files. Nobody else can see a trip.
         You always have access to everything, and only you can change this list.</p>
       <div class="table-wrap">
         <table>
