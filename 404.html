@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Page not found</title>
+  <script>
+    // Trips used to live at /trips/<slug>/<page>.html. Send old bookmarks on.
+    const old = location.pathname.match(/^(.*)\/trips\/([a-z0-9-]+)(?:\/([a-z]+\.html)?)?$/i);
+    if (old) {
+      const query = new URLSearchParams(location.search);
+      query.set("trip", old[2]);
+      location.replace(`${old[1]}/trip/${old[3] || "index.html"}?${query}${location.hash}`);
+    }
+  </script>
+</head>
+<body>
+  <p>That page doesn't exist.</p>
+</body>
+</html>

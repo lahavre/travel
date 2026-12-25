@@ -1,0 +1,10 @@
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+
+# The trips are private: they are uploaded to Firestore from the landing page.
+# Everything here is public, so only the blank template is kept.
+/trips/*
+!/trips/_template/
+/trips.json
+__pycache__/

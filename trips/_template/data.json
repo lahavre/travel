@@ -1,0 +1,626 @@
+{
+  "_readme": "Copy this folder to trips/YYYY-MM-destination/ and replace the values below. Every page renders from this file — never edit the HTML. Field reference: README.md. Delete any section you don't need; pages show a placeholder instead of breaking. Delete this _readme key too.",
+  "slug": "YYYY-MM-destination",
+  "title": "Destination — short descriptor",
+  "destination": "Country",
+  "emoji": "🧳",
+  "startDate": "2026-01-01",
+  "endDate": "2026-01-03",
+  "travelers": [
+    "You",
+    "Travel buddy"
+  ],
+  "notes": "Optional free-text intro shown on the trip home page.",
+  "homeCurrency": "MYR",
+  "tripCurrency": "JPY",
+  "_weatherPlaces": "Coordinates for the day page's Refresh button, which re-fetches the forecast live in the browser. tools/fetch_weather.py writes this from its verified PLACES table — you rarely edit it by hand. Names must match the `location` values used in days[].temperature.",
+  "weatherPlaces": {
+    "Arrival city": {
+      "lat": 35.6895,
+      "lon": 139.6917
+    }
+  },
+  "weatherTimezone": "Asia/Tokyo",
+  "weatherUpdated": "2026-01-01",
+  "_weatherLinks": "Which forecast page each place name opens. Set one here to use a country's own service (Japan uses tenki.jp, which links by prefecture, not coordinates — tools/fetch_weather.py fills these). A place with no entry falls back to a point-exact yr.no page built from its coordinates, so most trips need not set this at all.",
+  "weatherLinks": {
+    "Arrival city": "https://tenki.jp/forecast/3/16/"
+  },
+  "_exchangeRate": "rate = homeCurrency units per `per` units of tripCurrency. Japan quotes per 100 JPY; somewhere like Europe would use per: 1. Omit this whole block for a domestic trip and cost columns collapse to one currency.",
+  "exchangeRate": {
+    "per": 100,
+    "rate": 3.3
+  },
+  "_costCategories": "Optional. Overrides the default buckets (transport, fuel, food, sightseeing, misc) used by day costs. Keys must match the keys used in days[].items[].costs.",
+  "summary": {
+    "totalDays": 3,
+    "note": "Optional caveat shown at the top of the budget page — e.g. whether figures are one person's share or the whole group's."
+  },
+  "_flights": "Shown as cards on the trip home page — outbound, return, and any internal legs. `type` is free text (Outbound / Return / Internal). All times are local to their own airport. Set `arrivesNextDay` true for a red-eye. Check-in is shown automatically as 3 hours before departure; set `checkInTime` to pin an exact time, or `checkInLeadHours` to change the offset for one flight (a top-level `checkInLeadHours` changes it for the whole trip).",
+  "flights": [
+    {
+      "type": "Outbound",
+      "date": "2026-01-01",
+      "from": "Kuala Lumpur (KUL)",
+      "fromTerminal": "KLIA2",
+      "to": "Destination (XXX)",
+      "toTerminal": null,
+      "airline": "Airline name",
+      "flightNo": "XX 123",
+      "departTime": "09:00",
+      "arriveTime": "17:30",
+      "duration": "8h 30m",
+      "arrivesNextDay": false,
+      "checkInTime": null,
+      "remarks": null,
+      "cost": 1800.0,
+      "currency": "MYR",
+      "perPerson": {
+        "You": 900.0,
+        "Travel buddy": 900.0
+      }
+    },
+    {
+      "type": "Internal",
+      "date": "2026-01-02",
+      "from": "Destination (XXX)",
+      "fromTerminal": null,
+      "to": "Second city (YYY)",
+      "toTerminal": null,
+      "airline": null,
+      "flightNo": null,
+      "departTime": null,
+      "arriveTime": null,
+      "duration": null,
+      "arrivesNextDay": false,
+      "checkInTime": null,
+      "remarks": "Delete this card if the trip has no internal flights."
+    },
+    {
+      "type": "Return",
+      "date": "2026-01-03",
+      "from": "Second city (YYY)",
+      "fromTerminal": null,
+      "to": "Kuala Lumpur (KUL)",
+      "toTerminal": "KLIA2",
+      "airline": "Airline name",
+      "flightNo": "XX 124",
+      "departTime": "23:50",
+      "arriveTime": "06:30",
+      "duration": "7h 40m",
+      "arrivesNextDay": true,
+      "checkInTime": "20:30",
+      "remarks": "Overnight flight — checkInTime here is pinned rather than derived."
+    }
+  ],
+  "_budget": "Amounts in homeCurrency. `perDay` and `actual` are optional; leave actual null while planning and fill it in after the trip.",
+  "budget": {
+    "categories": [
+      {
+        "category": "Flights",
+        "perDay": null,
+        "budget": 1800.0,
+        "actual": null
+      },
+      {
+        "category": "Accommodation",
+        "perDay": 200.0,
+        "budget": 600.0,
+        "actual": null
+      },
+      {
+        "category": "Food",
+        "perDay": 150.0,
+        "budget": 450.0,
+        "actual": null
+      },
+      {
+        "category": "Transport",
+        "perDay": 100.0,
+        "budget": 300.0,
+        "actual": null
+      },
+      {
+        "category": "Sightseeing",
+        "perDay": 50.0,
+        "budget": 150.0,
+        "actual": null
+      },
+      {
+        "category": "Miscellaneous",
+        "perDay": 0.0,
+        "budget": 0.0,
+        "actual": null
+      }
+    ]
+  },
+  "_settle": "Optional — only for group trips where one person pays up front. Keys inside `amounts` must match the names in `travelers`. Use null where a traveller isn't part of that line.",
+  "settle": [
+    {
+      "label": "Accommodation",
+      "amounts": {
+        "You": 300.0,
+        "Travel buddy": 300.0
+      },
+      "remarks": "Charged to one card, split evenly."
+    }
+  ],
+  "_overview": "One row per day. Each day renders as three colour-banded rows — morning, afternoon, evening — with its own remark per slot. `remarks` is a whole-day note shown on its own row underneath. `temperature` is a list in Celsius; give one entry per place the day passes through, and use `note` instead of min/max when it isn't a plain range. The hotel shown in the Staying in column is matched automatically from `accommodation` by date.",
+  "overview": [
+    {
+      "day": 1,
+      "weekday": "Thursday",
+      "date": "2026-01-01",
+      "city": "Arrival city",
+      "morning": "Flight out",
+      "afternoon": "Arrive, clear immigration",
+      "evening": "Check in\nDinner nearby",
+      "slotRemarks": {
+        "morning": "Leave for the airport 3h before.",
+        "afternoon": null,
+        "evening": "Hotel reception closes at 11pm."
+      },
+      "remarks": "Optional note that applies to the whole day.",
+      "temperature": [
+        {
+          "location": "Arrival city",
+          "min": 8,
+          "max": 15,
+          "note": null
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "weekday": "Friday",
+      "date": "2026-01-02",
+      "city": "Arrival city",
+      "morning": "Breakfast\nMuseum",
+      "afternoon": "Lunch\nOld town walk",
+      "evening": "Dinner",
+      "slotRemarks": {
+        "morning": "Museum closed Mondays.",
+        "afternoon": null,
+        "evening": null
+      },
+      "remarks": null,
+      "temperature": [
+        {
+          "location": "Arrival city",
+          "min": 7,
+          "max": 14,
+          "note": null
+        },
+        {
+          "location": "Hill town",
+          "min": null,
+          "max": null,
+          "note": "Colder — no forecast yet"
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "weekday": "Saturday",
+      "date": "2026-01-03",
+      "city": "Departure",
+      "morning": "Check out",
+      "afternoon": "Airport",
+      "evening": "Fly home",
+      "slotRemarks": {
+        "morning": null,
+        "afternoon": null,
+        "evening": null
+      },
+      "remarks": null,
+      "temperature": []
+    }
+  ],
+  "_days": "The detailed plan — one entry per day, each with a timeline of items. `costs` keys are the cost categories, amounts in tripCurrency. Costs roll up automatically into the day total and the budget page. city/weekday/temperature are pulled from `overview` when generating, so they can be repeated here.",
+  "days": [
+    {
+      "day": 1,
+      "date": "2026-01-01",
+      "city": "Arrival city",
+      "weekday": "Thursday",
+      "_temperature": "Forecast per place the day passes through, in Celsius. `min`/`max` and the rest are filled by tools/fetch_weather.py from Open-Meteo (free, no key) — re-run it as departure nears. `note` covers a place with no forecast yet; the extra columns appear only once some entry has them. A date beyond the ~16-day forecast is filled from the same date a year earlier and tagged `basis`:\"historical\" with `basisDate`; the page marks it \"last year\".",
+      "temperature": [
+        {
+          "location": "Arrival city",
+          "min": 7.4,
+          "max": 16.2,
+          "note": null,
+          "feelsMin": 5.1,
+          "feelsMax": 15.0,
+          "condition": "Light rain",
+          "wind": 18.4,
+          "sunrise": "07:12",
+          "sunset": "17:40"
+        }
+      ],
+      "summary": "Optional one-line framing for the day.",
+      "items": [
+        {
+          "time": "09:00",
+          "activity": "Depart KLIA",
+          "costs": {},
+          "remarks": "Check in 3 hours early"
+        },
+        {
+          "time": "18:00",
+          "activity": "Arrive and take the airport train into town",
+          "costs": {
+            "transport": 1200
+          },
+          "remarks": null,
+          "_travel": "Optional. Adds a Google Maps directions link to this activity. `duration`, `distance` and `cost` are your own estimates — the page cannot compute them (see README). `mode` is driving | transit | walking | bicycling.",
+          "travel": {
+            "from": "Airport (XXX)",
+            "to": "City centre station",
+            "mode": "transit",
+            "duration": "45 min",
+            "distance": "38 km",
+            "cost": 1200
+          }
+        },
+        {
+          "time": "20:00",
+          "activity": "Travel to the hotel\n1. Airport (XXX) -(Metro Line)> Central Station -(Walk - 10 mins)> Hotel (500)\n2. Airport (XXX) -(Airport Bus)> Hotel (900)",
+          "costs": {
+            "transport": 500
+          },
+          "remarks": "A line written as A -(Mode)> B collapses to \"A to B\" with a Google Maps link. \"Hotel\"/\"Airbnb\" resolve from `accommodation`, an airport name or code from `flights`, and \"Store\"/\"Restaurant\" from the venue this activity names."
+        },
+        {
+          "time": "21:00",
+          "activity": "Dinner near the hotel",
+          "costs": {
+            "food": 2500
+          },
+          "remarks": null
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "date": "2026-01-02",
+      "city": "Arrival city",
+      "weekday": "Friday",
+      "temperature": [
+        {
+          "location": "Arrival city",
+          "min": 7,
+          "max": 14,
+          "note": null
+        }
+      ],
+      "summary": null,
+      "items": [
+        {
+          "time": "09:00",
+          "activity": "Breakfast, then the national museum",
+          "costs": {
+            "food": 1000,
+            "sightseeing": 800
+          },
+          "remarks": "Closed Mondays"
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "date": "2026-01-03",
+      "city": "Departure",
+      "weekday": "Saturday",
+      "temperature": [],
+      "summary": null,
+      "items": [
+        {
+          "time": "11:00",
+          "activity": "Check out and head to the airport",
+          "costs": {
+            "transport": 1200
+          },
+          "remarks": null
+        }
+      ]
+    }
+  ],
+  "_accommodation": "Each stay renders as a summary (place, dates, price) beside a labelled detail list. Prices in homeCurrency; `total` shows with `pricePerNight` in brackets on multi-night stays. Times are 24-hour: `checkInFrom`/`checkInTo` read \"From 15:00 until 19:00\" — omit `checkInTo` when the property only gives a start — and `checkOutUntil` reads \"Until 11:00\". `reservation`, `address`, `phone`, `rooms` and `roomType` come off the booking confirmation. A voucher often carries more than one number — the platform's booking ID plus a supplier or property reference — so put the platform's own in `bookingNo` and every other one in `refs`, labelled as the voucher labels it; all of them are shown. `meal`, `parking` and `laundry` are free text (\"N/A\", \"Free\", \"Paid\", \"Breakfast & dinner\", \"Washing & drying\"); null shows as \"—\". Put a parking rate or condition in `parkingNote` — it renders as \"Paid (JPY 1,000 / night)\" — rather than in `remarks`. Keep `remarks` for what no other row covers; don't repeat the payment or meal there. `prepaid` true/false drives the Paid row, with `payAtProperty` for anything owed on arrival and `cancellation` for the policy wording. NEVER put door codes, lock-box codes or personal contact details here — everyone given the trip can read them.",
+  "accommodation": [
+    {
+      "city": "Arrival city",
+      "name": "Hotel name",
+      "reservation": {
+        "site": "Agoda",
+        "bookingNo": "000000000",
+        "refs": [
+          {
+            "label": "Booking.com Ref",
+            "value": "0000000000"
+          }
+        ]
+      },
+      "address": "1 Example Street, Arrival city",
+      "phone": "+00 1234 5678",
+      "checkIn": "2026-01-01",
+      "checkOut": "2026-01-03",
+      "nights": 2,
+      "persons": 2,
+      "rooms": 1,
+      "roomType": "Twin room, non-smoking",
+      "checkInFrom": "15:00",
+      "checkInTo": "19:00",
+      "checkOutUntil": "11:00",
+      "laundry": "Yes (washing & drying)",
+      "meal": "Breakfast",
+      "parking": "Paid",
+      "parkingNote": "JPY 1,000 / night",
+      "prepaid": true,
+      "payAtProperty": null,
+      "cancellation": "Free cancellation before 25 Dec",
+      "pricePerNight": 300.0,
+      "total": 600.0,
+      "remarks": null,
+      "perPerson": {
+        "You": 300.0,
+        "Travel buddy": 300.0
+      }
+    }
+  ],
+  "_transport": "Optional. `legs` is a travel log — drop it for a walk-everywhere city trip and just keep `mode`. `day` refers to the trip day number so each leg links to its day page.",
+  "transport": {
+    "mode": "Trains and metro — 3-day city pass",
+    "_carRental": "One entry per car hire. `reservation` matches the accommodation shape (site, bookingNo, refs). pickUp/dropOff each take place, address, phone, date and time. `costs` breaks down what the car cost in homeCurrency — rental, fuel, toll, parking, others; the card totals them, so don't also store a total. Leave a line null and it renders as an em dash.",
+    "carRental": [
+      {
+        "company": "Example Rent a Car",
+        "vehicle": "Compact estate, automatic",
+        "reservation": {
+          "site": "https://example-rentacar.com/",
+          "bookingNo": "RC-123456",
+          "refs": [
+            {
+              "label": "Voucher",
+              "value": "V-98765"
+            }
+          ]
+        },
+        "pickUp": {
+          "place": "Airport desk",
+          "address": "Terminal 2 arrivals",
+          "phone": "+00 1234 5678",
+          "date": "2026-01-01",
+          "time": "10:00"
+        },
+        "dropOff": {
+          "place": "City centre branch",
+          "address": "1 Example Street",
+          "phone": null,
+          "date": "2026-01-05",
+          "time": "18:00"
+        },
+        "costs": {
+          "rental": 420.0,
+          "fuel": 180.0,
+          "toll": 45.0,
+          "parking": 30.0,
+          "others": null
+        },
+        "remarks": "Full-to-full fuel policy; excess waived.",
+        "perPerson": {
+          "You": 337.5,
+          "Travel buddy": 337.5
+        }
+      }
+    ],
+    "_publicTransport": "One entry per booked bus / train / boat leg. `mode` is Bus, Train or Boat. The card reads 'City (Station) — time' for departure and arrival; give `fromAddress`/`toAddress` and the station name links to Maps. Use `reservation.site` for the operator's per-trip tracking page when the ticket gives one. A leg may set its own `currency`. Leave a field null rather than guessing — it renders as an em dash, and a missing time is simply omitted.",
+    "publicTransport": [
+      {
+        "mode": "Bus",
+        "from": "City A",
+        "fromStation": "City A bus station",
+        "fromAddress": "1 Station Road, City A",
+        "to": "City B",
+        "toStation": "City B bus station",
+        "toAddress": "2 Station Road, City B",
+        "date": "2026-01-02",
+        "departTime": "10:30",
+        "arriveTime": "12:50",
+        "company": "Example Bus",
+        "operatedBy": "Example Coaches Ltd",
+        "reservation": {
+          "site": "https://example.com/",
+          "bookingNo": "BUS-0001",
+          "refs": []
+        },
+        "persons": 3,
+        "total": 35.00,
+        "remarks": "Gate 1. Passenger fee included in ticket price.",
+        "perPerson": {
+          "You": 17.50,
+          "Travel buddy": 17.50
+        }
+      },
+      {
+        "mode": "Boat",
+        "from": "City C",
+        "fromStation": "City C ferry port",
+        "fromAddress": null,
+        "to": "City D",
+        "toStation": "City D port",
+        "toAddress": null,
+        "date": "2026-01-06",
+        "departTime": "08:00",
+        "arriveTime": "12:30",
+        "company": "Example Ferries",
+        "operatedBy": null,
+        "reservation": {
+          "site": "https://example.com/",
+          "bookingNo": "BOAT-0001",
+          "refs": [
+            {
+              "label": "Ticket",
+              "value": "T-0001"
+            }
+          ]
+        },
+        "persons": 3,
+        "total": 150.0,
+        "remarks": "Catamaran. Luggage up to 23 kg; port tax included.",
+        "perPerson": {
+          "You": 75.0,
+          "Travel buddy": null
+        }
+      },
+      {
+        "mode": "Train",
+        "from": "City centre",
+        "fromStation": "Central station",
+        "fromAddress": null,
+        "to": "Airport",
+        "toStation": "Airport terminal",
+        "toAddress": null,
+        "date": "2026-01-07",
+        "departTime": "06:15",
+        "arriveTime": "06:45",
+        "company": "Example Rail",
+        "operatedBy": null,
+        "reservation": {
+          "site": null,
+          "bookingNo": null,
+          "refs": []
+        },
+        "persons": 3,
+        "total": null,
+        "remarks": "Tickets bought at the machine on the day."
+      }
+    ],
+    "totalKm": null,
+    "rentalTotal": null,
+    "legs": [
+      {
+        "day": 1,
+        "date": "2026-01-01",
+        "route": "Airport to city centre",
+        "km": 40,
+        "refuel": false
+      }
+    ],
+    "_summary": "The transport page's Summary totals every flight, hire and booked leg in homeCurrency, and splits them per traveller the way accommodation does. Give a flight a `cost` (+`currency`), and any item a `perPerson` map keyed by the names in `travelers`; a traveller with no entry shows N/A. An amount in a currency the trip has no rate for can't be totalled, and the page says so rather than dropping it quietly."
+  },
+  "_activities": "Tours, attractions and tickets. Two sources on purpose: booked-ahead ones live here, transcribed from the voucher; ones paid for during the trip are added on the page itself and live in Firestore, because a static site cannot write to its own data.json. Both appear in one list and one split. `cost` is in whatever currency it was paid — name it in `currency` (tripCurrency or homeCurrency); the page converts and totals in home currency, and says so out loud if a third currency has no rate. `reservation` takes the same shape as a stay's. `date` may be null for an open-dated ticket — put the window in `validity` instead. `prepaid` true means it is already paid for; false means it is owed on the day. `remarks` seeds the private note box the way a stay's does. NEVER put ticket or QR numbers here — they are entry credentials so attach the PDF to the activity instead.",
+  "activities": [
+    {
+      "name": "Museum of Modern Art",
+      "city": "Arrival city",
+      "date": "2026-03-15",
+      "time": "10:00",
+      "provider": "Museum of Modern Art",
+      "reservation": {
+        "site": "Klook",
+        "bookingNo": "ABC123456",
+        "refs": [
+          {
+            "label": "Voucher",
+            "value": "MOMA-778"
+          }
+        ]
+      },
+      "pax": 2,
+      "ticketType": "Timed entry, adult",
+      "meetingPoint": null,
+      "arriveBy": "09:45",
+      "validity": null,
+      "cost": 4800,
+      "currency": "JPY",
+      "prepaid": true,
+      "cancellation": "Free cancellation up to 24 hours before",
+      "url": null,
+      "remarks": "Print the voucher or show it on a phone at the members' desk."
+    },
+    {
+      "name": "Harbour walking tour",
+      "city": "Second city",
+      "date": null,
+      "time": null,
+      "provider": "Local guides co-operative",
+      "reservation": {
+        "site": null,
+        "bookingNo": null,
+        "refs": []
+      },
+      "pax": 2,
+      "ticketType": "Open-dated, adult",
+      "meetingPoint": "Clock tower, north end of the harbour",
+      "arriveBy": null,
+      "validity": "Any day between 14 and 20 Mar 2026",
+      "cost": 60.0,
+      "currency": "MYR",
+      "prepaid": false,
+      "cancellation": "Pay the guide on the day; no cancellation fee",
+      "url": null,
+      "remarks": null
+    }
+  ],
+  "_todo": "Pre-trip checklist. `status` of exactly \"Done\" renders as a completed badge; anything else renders as pending.",
+  "todo": [
+    {
+      "task": "Book flights",
+      "category": "Booking",
+      "subcategory": "Transport",
+      "status": "Done",
+      "remarks": "Booked 12 Nov",
+      "url": null
+    },
+    {
+      "task": "Book hotel",
+      "category": "Booking",
+      "subcategory": "Accommodation",
+      "status": "Open",
+      "remarks": null,
+      "url": null
+    },
+    {
+      "task": "Book museum tickets",
+      "category": "Booking",
+      "subcategory": "Attractions",
+      "status": "Open",
+      "remarks": null,
+      "url": null
+    },
+    {
+      "task": "Reserve dinner",
+      "category": "Booking",
+      "subcategory": "Restaurant",
+      "status": "Open",
+      "remarks": null,
+      "url": null
+    },
+    {
+      "task": "Check passport validity (6 months)",
+      "category": "Travel preparation",
+      "status": "Open",
+      "remarks": null,
+      "url": null
+    }
+  ],
+  "_references": "Websites worth having to hand, grouped by place in trip order — official sites, operators, guides. Optional `days` lists the day numbers a group belongs to and renders as links to those days. File-owned and public: nothing here seeds Firestore, so it can be rewritten freely. Only http(s) URLs render as links.",
+  "references": [
+    {
+      "place": "New York",
+      "days": [
+        1,
+        2
+      ],
+      "note": null,
+      "links": [
+        {
+          "title": "Museum of Modern Art",
+          "url": "https://www.moma.org/",
+          "note": "Opening hours and timed tickets."
+        }
+      ]
+    }
+  ]
+}

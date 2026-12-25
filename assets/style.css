@@ -1,0 +1,1649 @@
+:root {
+  --bg: #f7f6f3;
+  --bg-elev: #ffffff;
+  --text: #1f2320;
+  --text-dim: #5c6560;
+  --border: #e2e0da;
+  --accent: #2f6f5e;
+  --accent-text: #ffffff;
+  --badge-upcoming: #2f6f5e;
+  --badge-past: #8a8578;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --slot-morning-bg: #fdf4e3;
+  --slot-morning-fg: #8a5a12;
+  --slot-afternoon-bg: #e8f2fb;
+  --slot-afternoon-fg: #1a5480;
+  --slot-evening-bg: #efeafb;
+  --slot-evening-fg: #4c3d8f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181a;
+    --bg-elev: #1e2124;
+    --text: #eceae6;
+    --text-dim: #a3a89f;
+    --border: #33383a;
+    --accent: #59b697;
+    --accent-text: #0f1210;
+    --badge-upcoming: #59b697;
+    --badge-past: #6b7069;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.3);
+    --slot-morning-bg: #302612;
+    --slot-morning-fg: #e8bf7a;
+    --slot-afternoon-bg: #152b3c;
+    --slot-afternoon-fg: #8ec2e8;
+    --slot-evening-bg: #262138;
+    --slot-evening-fg: #b3a5e6;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #16181a;
+  --bg-elev: #1e2124;
+  --text: #eceae6;
+  --text-dim: #a3a89f;
+  --border: #33383a;
+  --accent: #59b697;
+  --accent-text: #0f1210;
+  --badge-upcoming: #59b697;
+  --badge-past: #6b7069;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.3);
+  --slot-morning-bg: #302612;
+  --slot-morning-fg: #e8bf7a;
+  --slot-afternoon-bg: #152b3c;
+  --slot-afternoon-fg: #8ec2e8;
+  --slot-evening-bg: #262138;
+  --slot-evening-fg: #b3a5e6;
+}
+
+:root[data-theme="light"] {
+  --bg: #f7f6f3;
+  --bg-elev: #ffffff;
+  --text: #1f2320;
+  --text-dim: #5c6560;
+  --border: #e2e0da;
+  --accent: #2f6f5e;
+  --accent-text: #ffffff;
+  --badge-upcoming: #2f6f5e;
+  --badge-past: #8a8578;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04);
+  --slot-morning-bg: #fdf4e3;
+  --slot-morning-fg: #8a5a12;
+  --slot-afternoon-bg: #e8f2fb;
+  --slot-afternoon-fg: #1a5480;
+  --slot-evening-bg: #efeafb;
+  --slot-evening-fg: #4c3d8f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+.page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+/* ---- Site header / trip nav (injected by common.js) ---- */
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+.site-header-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+.site-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-right: auto;
+}
+.site-title a {
+  color: var(--text);
+}
+.site-auth {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: 12px;
+}
+.auth-who {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.auth-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  cursor: pointer;
+}
+.auth-btn:hover {
+  border-color: var(--accent);
+}
+.auth-btn-quiet {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+/* The email route sits under the buttons so the header keeps its shape. */
+.auth-email {
+  display: flex;
+  gap: 6px;
+  flex-basis: 100%;
+  margin-top: 6px;
+}
+.auth-email[hidden] {
+  display: none;
+}
+.auth-email-input {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.auth-status {
+  flex-basis: 100%;
+  margin-top: 4px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+.trip-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.trip-nav a {
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.trip-nav a:hover {
+  background: var(--bg);
+  text-decoration: none;
+}
+.trip-nav a.active {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 4px;
+}
+h2 {
+  font-size: 1.2rem;
+  margin: 32px 0 12px;
+}
+.subtitle {
+  color: var(--text-dim);
+  margin: 0 0 28px;
+}
+
+/* ---- Trip list (root index) ---- */
+.trip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.trip-card {
+  display: block;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  transition: transform 0.12s ease;
+}
+.trip-card:hover {
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.trip-card .emoji {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+  display: block;
+}
+.trip-card .trip-name {
+  font-weight: 700;
+  color: var(--text);
+  font-size: 1.05rem;
+}
+.trip-card .trip-dates {
+  color: var(--text-dim);
+  font-size: 0.88rem;
+  margin-top: 4px;
+}
+.badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--accent-text);
+  background: var(--badge-upcoming);
+  margin-top: 10px;
+}
+.badge.past {
+  background: var(--badge-past);
+}
+.empty-state {
+  color: var(--text-dim);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 32px;
+  text-align: center;
+}
+
+/* ---- Tables (itinerary / budget / accommodation) ---- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.92rem;
+}
+caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--bg);
+}
+tbody tr:last-child td {
+  border-bottom: none;
+}
+tfoot td {
+  font-weight: 700;
+  border-top: 2px solid var(--border);
+  border-bottom: none;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---- To-do groupings ---- */
+.todo-cat-row td {
+  border-top: 2px solid var(--border);
+  padding-top: 14px;
+}
+.todo-cat-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.todo-cat-count {
+  margin-left: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.todo-subcat-row td {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+  padding-left: 18px;
+}
+.todo-note {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-top: -6px;
+}
+.todo-status {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--text);
+  cursor: pointer;
+}
+.todo-status:hover {
+  border-color: var(--accent);
+}
+.todo-remarks-cell {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.todo-remarks-text {
+  white-space: normal;
+}
+.todo-edit-btn {
+  margin-top: 6px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  cursor: pointer;
+}
+.todo-edit-btn:hover {
+  border-color: var(--accent);
+}
+.todo-edit-cancel {
+  color: var(--text-dim);
+}
+.todo-edit-task {
+  width: 100%;
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--text);
+  box-sizing: border-box;
+}
+.todo-edit-url {
+  width: 100%;
+  margin-top: 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--text);
+  box-sizing: border-box;
+}
+.todo-remarks-input {
+  width: 100%;
+  min-width: 180px;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--text);
+  resize: vertical;
+  box-sizing: border-box;
+}
+.todo-edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.todo-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+.todo-remove-btn {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.todo-remove-btn:hover {
+  border-color: var(--badge-past);
+  color: var(--text);
+}
+.todo-add {
+  margin: 4px 0 18px;
+}
+.todo-add-form:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev);
+}
+.todo-add-form input,
+.todo-add-form select {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+.todo-add-form .todo-add-task {
+  flex: 1 1 200px;
+}
+.todo-add-form select:disabled {
+  opacity: 0.5;
+}
+.todo-add-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+/* ---- Transport: collapsible section per category ---- */
+.transport-section {
+  margin: 14px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev);
+}
+.transport-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.transport-section > summary::-webkit-details-marker {
+  display: none;
+}
+/* Own marker, so it rotates with the section rather than varying by browser. */
+.transport-section > summary::before {
+  content: "▸";
+  color: var(--accent);
+  font-size: 0.9rem;
+  transition: transform 0.15s ease;
+}
+.transport-section[open] > summary::before {
+  transform: rotate(90deg);
+}
+.transport-section > summary:hover .transport-section-name {
+  color: var(--accent);
+}
+.transport-section-count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1px 10px;
+}
+.transport-section-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border);
+}
+.transport-section-body > .fact-grid:first-child,
+.transport-section-body > *:first-child {
+  margin-top: 14px;
+}
+
+/* ---- Transport: one card per car hire or booked leg ---- */
+.transport-card {
+  margin: 12px 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow);
+}
+.transport-card-head {
+  font-weight: 700;
+  margin-bottom: 8px;
+  /* The Edit button shares this line, so keep it to the right of the title. */
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* The car hire's head wraps its whole detail list, so the button sits beside it
+   rather than on a line of its own. */
+.transport-card-head dl {
+  flex: 1 1 260px;
+  font-weight: 400;
+}
+.flight-card-head .cost-actions {
+  margin-left: auto;
+}
+.stay-summary .cost-actions {
+  margin-top: 6px;
+}
+.transport-card dl {
+  display: grid;
+  /* minmax(0,…) so the value column may shrink below its content: a booking's
+     tracking URL is one unbreakable token and would otherwise widen the page. */
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+.transport-card dt {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.transport-card dd {
+  margin: 0;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+/* What running the hire car cost, broken out under its booking. */
+.car-costs {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.car-costs-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+/* Edit / Save / Cancel sit right, and keep sentence case against the heading. */
+.car-costs-head .cost-actions {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.cost-table {
+  width: auto;
+  min-width: 260px;
+  max-width: 100%;
+}
+.cost-table th,
+.cost-table td {
+  padding: 4px 10px 4px 0;
+}
+.cost-table tfoot td {
+  font-weight: 700;
+  border-top: 1px solid var(--border);
+}
+.cost-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.cost-actions {
+  display: inline-flex;
+  gap: 8px;
+}
+.car-costs .car-total {
+  padding-top: 6px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  font-weight: 700;
+  color: var(--text);
+}
+.car-log-head {
+  margin: 22px 0 0;
+  font-size: 1rem;
+}
+.split-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* ---- Who is on the trip ---- */
+.people-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.people-head .cost-actions {
+  margin-left: auto;
+}
+.people-list {
+  color: var(--text-dim);
+}
+.people-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.person-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg-elev);
+  font-size: 0.9rem;
+}
+.person-remove {
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+.person-remove:hover {
+  color: var(--text);
+}
+.people-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.split-head .cost-actions {
+  margin-left: auto;
+}
+/* Money a traveller types in — per driving day, and the hire's "others". */
+.cost-input {
+  width: 6.5em;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: right;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+.cost-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+/* Spinners steal width in a narrow column and invite mis-clicks. */
+.cost-input::-webkit-outer-spin-button,
+.cost-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.cost-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.driving-table tfoot td {
+  font-weight: 700;
+}
+
+/* ---- Attached files (booking confirmations on a stay, etc.) ---- */
+.attach-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.attach-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+.attach-check {
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: none;
+}
+.attach-del-selected {
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.attach-count {
+  color: var(--accent);
+}
+.attach-empty {
+  margin: 6px 0 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.attach-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.attach-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 0.88rem;
+}
+.attach-size {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+.attach-del {
+  margin-left: auto;
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.attach-del:hover {
+  border-color: var(--badge-past);
+  color: var(--text);
+}
+.attach-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.attach-input {
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.attach-status {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  flex-basis: 100%;
+  word-break: break-word;
+}
+.attach-hint {
+  margin: 6px 0 0;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+}
+.attach-box.attach-dragging {
+  border-color: var(--accent);
+  background: var(--bg-elev);
+}
+
+/* ---- Day page nav ---- */
+/* Three slots, so "All days" stays centred even when there is no previous or
+   next day to show. */
+.day-pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 8px;
+}
+.day-pager a {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  font-size: 0.9rem;
+}
+.pager-slot {
+  display: flex;
+}
+.pager-slot.end {
+  justify-content: flex-end;
+}
+.weather-note {
+  color: var(--text-dim);
+}
+.weather-table {
+  min-width: 460px;
+}
+.weather-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.weather-head h2 {
+  margin-right: auto;
+}
+.weather-refresh {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elev);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.weather-refresh:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.weather-refresh:disabled {
+  color: var(--text-dim);
+  cursor: default;
+}
+/* A last-year stand-in, until the real forecast is in range. */
+.weather-lastyear {
+  color: var(--slot-morning-fg);
+}
+.is-historical td {
+  background: var(--slot-morning-bg);
+}
+.weather-table .weather-note {
+  display: block;
+  font-size: 0.8rem;
+}
+
+/* ---- Timeline (detailed day itinerary) ---- */
+.timeline-item {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.timeline-item:last-child {
+  border-bottom: none;
+}
+.timeline-time {
+  color: var(--text-dim);
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.timeline-activity {
+  font-weight: 600;
+}
+.timeline-meta {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-top: 2px;
+}
+.cost-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cost-tag {
+  font-size: 0.76rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+/* ---- Quick facts / cards ---- */
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.fact {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+.fact .label {
+  color: var(--text-dim);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.fact .value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 8px;
+}
+.quick-links a {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.quick-links a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.section-note {
+  color: var(--text-dim);
+  font-size: 0.88rem;
+  margin-top: 6px;
+}
+
+/* ---- Overview table: one row per time-of-day, colour-banded ---- */
+.overview-table td {
+  border-bottom: none;
+}
+/* Only the boundary between days gets a rule, so each day reads as one block. */
+.overview-table tr.ov-day-start td {
+  border-top: 2px solid var(--border);
+}
+.overview-table .ov-day,
+.overview-table .ov-stay,
+.overview-table .ov-remarks {
+  vertical-align: top;
+}
+.ov-date {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.overview-table .ov-day {
+  white-space: nowrap;
+  width: 1%;
+}
+.overview-table .ov-slot {
+  width: 1%;
+}
+.ov-stay {
+  font-weight: 600;
+}
+.stay-hotel {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+.stay-temp {
+  margin-top: 14px;
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+.stay-temp-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.stay-temp-val {
+  display: block;
+  white-space: nowrap;
+}
+.ov-remarks {
+  font-size: 0.85rem;
+  vertical-align: top;
+}
+/* A note that applies to the whole day rather than one time slot. */
+.ov-note-row td {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  padding-top: 4px;
+}
+.ov-note-label {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 1px 6px;
+  margin-right: 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  vertical-align: 1px;
+}
+.ov-slot {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.ov-activity {
+  vertical-align: top;
+}
+
+/* Sunrise / daylight / dusk tints, carried across the slot label, the activity
+   and its remarks so each band reads as one strip. */
+.slot-morning .ov-slot,
+.slot-morning .ov-activity,
+.slot-morning .ov-remarks {
+  background: var(--slot-morning-bg);
+}
+.slot-morning .ov-slot {
+  color: var(--slot-morning-fg);
+}
+.slot-afternoon .ov-slot,
+.slot-afternoon .ov-activity,
+.slot-afternoon .ov-remarks {
+  background: var(--slot-afternoon-bg);
+}
+.slot-afternoon .ov-slot {
+  color: var(--slot-afternoon-fg);
+}
+.slot-evening .ov-slot,
+.slot-evening .ov-activity,
+.slot-evening .ov-remarks {
+  background: var(--slot-evening-bg);
+}
+.slot-evening .ov-slot {
+  color: var(--slot-evening-fg);
+}
+
+/* ---- Accommodation: summary on the left, labelled detail on the right ----
+   Two columns instead of nine, so it stays readable on a phone without scrolling. */
+.stay-table td {
+  vertical-align: top;
+}
+.stay-summary {
+  width: 30%;
+  min-width: 170px;
+}
+.stay-place {
+  font-weight: 700;
+  font-size: 1rem;
+}
+.stay-dates {
+  margin-top: 4px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.stay-price {
+  margin-top: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.stay-rate {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* ---- Estimated exchange rate: selector, rate and Refresh on one line ---- */
+.fx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fx-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px 0 8px;
+}
+.fx-label,
+.fx-against {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+.fx-rate {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+.fx-error {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+/* An activity added during the trip rather than booked ahead — worth marking,
+   because it says the figure came off a receipt and not a confirmation. */
+.activity-origin {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.stay-summary .cost-actions {
+  margin-top: 6px;
+}
+/* Wider than the to-do form: an activity carries a place, a date and a price
+   alongside its name, and cramming them onto one line makes each unreadable. */
+.activity-add-form input[type="date"],
+.activity-add-form input[type="number"] {
+  flex: 0 1 130px;
+}
+.activity-add-form .todo-add-remarks {
+  flex: 1 1 220px;
+}
+/* Price and its currency read as one field, so they stay side by side. */
+.activity-cost-edit {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.activity-cost-edit .cost-input[type="number"] {
+  width: 8ch;
+}
+/* The card's detail list, turned into a form. Same two-column grid, so the
+   labels stay put and only the values become boxes. */
+.activity-edit dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 0;
+}
+.activity-edit dt {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.activity-edit dd {
+  margin: 0;
+}
+.activity-edit .activity-field-input {
+  width: 100%;
+  max-width: 32rem;
+}
+.activity-edit .cost-actions {
+  margin-top: 12px;
+}
+@media (max-width: 640px) {
+  /* Too narrow for two columns — stack, and let the boxes use the full width.
+     Scoped through .stay-detail to outrank the two-column rule that the same
+     breakpoint sets for a card's read-only detail list. */
+  .stay-detail .activity-edit dl,
+  .transport-card .activity-edit dl,
+  .flight-card .activity-edit dl {
+    grid-template-columns: 1fr;
+    gap: 2px 0;
+  }
+  .stay-detail .activity-edit dd,
+  .transport-card .activity-edit dd,
+  .flight-card .activity-edit dd {
+    margin-bottom: 8px;
+  }
+}
+
+/* Label/value pairs. The grid keeps every label column-aligned down the row. */
+.stay-detail dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 10px;
+  margin: 0;
+  font-size: 0.88rem;
+}
+.stay-detail dt {
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.stay-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* Booking numbers: present but not competing with the platform name. */
+.stay-refs {
+  color: var(--text-dim);
+}
+.stay-remark {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+/* The editable version of the same note, shown to signed-in travellers. */
+.stay-note {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.stay-note-text {
+  margin-bottom: 6px;
+}
+/* In the overview's table cell the note is a row, not a block: no divider, and
+   label, text and Edit sit on one line. */
+.ov-note-edit {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+.ov-note-edit .stay-note-text {
+  margin-bottom: 0;
+  flex: 1 1 260px;
+}
+
+@media (max-width: 620px) {
+  /* Stack the two cells so nothing has to scroll sideways. */
+  .stay-table,
+  .stay-table tbody,
+  .stay-table tfoot,
+  .stay-table tr,
+  .stay-table td {
+    display: block;
+    width: auto;
+  }
+  .stay-table tr {
+    border-bottom: 2px solid var(--border);
+  }
+  .stay-table td {
+    border-bottom: none;
+  }
+  .stay-summary {
+    padding-bottom: 4px;
+  }
+  .stay-detail dl {
+    grid-template-columns: max-content 1fr;
+  }
+}
+
+/* ---- Day page: the list of days beside the plan ---- */
+.day-layout {
+  display: grid;
+  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+/* The list follows you down a long plan. */
+.day-side {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+.day-panel > h1:first-child {
+  margin-top: 0;
+}
+
+/* ---- Day picker: every day one click away ---- */
+.day-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.day-picker a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg-elev);
+  color: var(--text);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.day-picker-n {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.day-picker-date {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+.day-picker a.current .day-picker-date {
+  color: inherit;
+  opacity: 0.85;
+}
+.day-picker a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+.day-picker a.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---- Day plan table ---- */
+.plan-table .plan-time {
+  width: 1%;
+  white-space: nowrap;
+  vertical-align: top;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.plan-table .plan-activity {
+  vertical-align: top;
+}
+
+/* ---- Travel / directions ---- */
+.leg-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 14px 0 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-elev);
+}
+.leg-label {
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-dim);
+}
+.leg-route {
+  font-weight: 600;
+  margin-right: 8px;
+}
+.travel-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+.travel-route {
+  font-weight: 600;
+}
+.travel-meta {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.travel-link {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* One journey per line: where it runs, and the way to see it on a map. */
+.route-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-top: 4px;
+}
+.route-ends {
+  font-size: 0.9rem;
+}
+
+/* ---- Flight cards ---- */
+.flight-list {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0 8px;
+}
+.flight-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elev);
+  overflow: hidden;
+}
+.flight-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding: 10px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.flight-type {
+  font-weight: 700;
+}
+.flight-date {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+.flight-duration {
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+}
+.flight-card-body {
+  padding: 14px 16px;
+}
+/* Vertical line joins departure to arrival, like a boarding pass. */
+.flight-stop {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 12px;
+  position: relative;
+  padding-bottom: 16px;
+}
+.flight-stop:last-of-type {
+  padding-bottom: 0;
+}
+.flight-stop:first-of-type::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 22px;
+  bottom: 4px;
+  border-left: 2px dotted var(--border);
+}
+.flight-time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.flight-port {
+  font-weight: 600;
+}
+.flight-terminal {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+}
+.flight-nextday {
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.flight-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
+.flight-checkin {
+  color: var(--text);
+}
+
+/* ---- Day tiles: every day the same size, however long the place name ---- */
+.day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  /* Fixed row height keeps every tile identical even when a place name wraps. */
+  grid-auto-rows: 78px;
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+.day-grid a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  height: 100%;
+  overflow: hidden;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.day-grid a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+.day-grid-n {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.day-grid-city {
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--text-dim);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* On a narrow screen a column of 17 days would bury the plan, so the list lies
+   flat above it and scrolls sideways instead. */
+@media (max-width: 760px) {
+  .day-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .day-side {
+    position: static;
+    max-height: none;
+    margin: 0 -14px;
+    padding: 0 14px 4px;
+    overflow-x: auto;
+  }
+  .day-picker {
+    flex-direction: row;
+    width: max-content;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 20px 14px 48px;
+  }
+  th, td {
+    padding: 8px;
+  }
+  /* Let wide tables scroll inside their wrapper rather than squeezing every
+     column down to a couple of characters. */
+  .table-wrap table {
+    min-width: 560px;
+  }
+  /* The stay table restacks instead of scrolling — see its own rules above. */
+  .table-wrap .stay-table {
+    min-width: 0;
+  }
+}
+
+/* ---- References: websites grouped by place ---- */
+.ref-group h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.ref-days {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.ref-day {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-dim);
+}
+.ref-day:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+}
+.ref-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ref-link {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+}
+.ref-link > a {
+  font-weight: 600;
+}
+.ref-host {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  margin-left: 8px;
+}
+.ref-note {
+  color: var(--text-dim);
+  font-size: 0.88rem;
+  margin-top: 2px;
+}
