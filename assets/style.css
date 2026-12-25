@@ -116,6 +116,19 @@ a:hover {
   align-items: center;
   gap: 8px 20px;
 }
+/* Back to the list of trips, from any page of a trip. */
+.home-btn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.home-btn:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
 .site-title {
   font-weight: 700;
   font-size: 1.05rem;

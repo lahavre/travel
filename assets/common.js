@@ -12,13 +12,18 @@ const TravelSite = (() => {
     }
   })();
 
-  function renderHeader({ root = ".", siteTitle = "Travel", tripTitle, tripHome, navLinks = [] } = {}) {
+  function renderHeader({ root = ".", siteTitle = "Travel", tripTitle, tripHome, navLinks = [], homeButton = false } = {}) {
     const mount = document.getElementById("site-header");
     if (!mount) return;
 
     const titleHtml = tripTitle
       ? `<a href="${tripHome}">${tripTitle}</a>`
       : `<a href="${root}/index.html">${siteTitle}</a>`;
+
+    // Trip pages only: the way back to the list of every trip.
+    const homeHtml = homeButton
+      ? `<a class="home-btn" href="${root}/index.html"><span aria-hidden="true">←</span> All trips</a>`
+      : "";
 
     const navHtml = navLinks
       .map(
@@ -29,6 +34,7 @@ const TravelSite = (() => {
 
     mount.innerHTML = `
       <div class="site-header-inner">
+        ${homeHtml}
         <div class="site-title">${titleHtml}</div>
         <nav class="trip-nav">${navHtml}</nav>
         <div class="site-auth" id="site-auth"></div>

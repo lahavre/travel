@@ -6324,7 +6324,7 @@ const Trip = (() => {
   async function page(active) {
     const main = document.getElementById("main");
     const section = PAGE_TITLES[active];
-    TravelSite.renderHeader({ root: ROOT, siteTitle: "Travel" });
+    TravelSite.renderHeader({ root: ROOT, siteTitle: "Travel", homeButton: true });
 
     let trip;
     try {
@@ -6338,6 +6338,7 @@ const Trip = (() => {
 
     TravelSite.renderHeader({
       root: ROOT,
+      homeButton: true,
       tripTitle: trip.title,
       tripHome: go("index.html"),
       navLinks: SECTIONS.map((x) => ({ label: x.label, href: go(x.href), active: x.key === active })),
